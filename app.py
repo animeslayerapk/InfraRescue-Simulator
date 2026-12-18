@@ -74,6 +74,7 @@ def reset_case(key):
     st.session_state.active_case = key
     st.session_state.resolved = False
     st.session_state.failed_fixes = 0
+    st.session_state.last_remediation_failed = False
     st.session_state.commands_run = 0
     st.session_state.timeline = [{"time":datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),"event":"Incident opened","detail":SCENARIOS[key]["title"],"result":"Investigating"}]
     st.session_state.terminal = [("system","InfraRescue shell ready. Type help to see supported commands.")]
@@ -95,6 +96,21 @@ def submit_diagnostic_command():
     st.session_state.commands_run += 1
     st.session_state.terminal.extend([("command", raw.strip()), ("output", output)])
     record("Diagnostic command", raw.strip(), "Evidence collected")
+
+def apply_remediation():
+    """Apply the selected training action before Streamlit rerenders the metrics."""
+    case = SCENARIOS[st.session_state.active_case]
+    choice = st.session_state.get(f"fix_{st.session_state.active_case}", case["fix"])
+    if choice == case["fix"]:
+        st.session_state.resolved = True
+        st.session_state.last_remediation_failed = False
+        record("Remediation applied", choice, "Successful")
+        st.session_state.terminal.append(("system", "SUCCESS: remediation applied. Run status to verify recovery."))
+    else:
+        st.session_state.failed_fixes += 1
+        st.session_state.last_remediation_failed = True
+        record("Remediation attempted", choice, "Ineffective — incident remains active")
+        st.session_state.terminal.append(("system", "NO CHANGE: action did not address the evidence. Re-check diagnostics."))
 
 def health_map(case):
     if st.session_state.resolved:
@@ -218,17 +234,9 @@ with fix:
     st.write("Choose the action that addresses the root cause.")
     options=[case["fix"]]+case["wrong"]
     choice=st.selectbox("Remediation action",options,key=f"fix_{st.session_state.active_case}")
-    if st.button("Apply remediation",type="primary",use_container_width=True,disabled=st.session_state.resolved):
-        if choice==case["fix"]:
-            st.session_state.resolved=True
-            record("Remediation applied",choice,"Successful")
-            st.session_state.terminal.append(("system","SUCCESS: remediation applied. Run status to verify recovery."))
-            st.rerun()
-        else:
-            st.session_state.failed_fixes+=1
-            record("Remediation attempted",choice,"Ineffective — incident remains active")
-            st.session_state.terminal.append(("system","NO CHANGE: action did not address the evidence. Re-check diagnostics."))
-            st.error("That action does not address the observed root cause. Review the evidence and try again.")
+    st.button("Apply remediation",type="primary",use_container_width=True,disabled=st.session_state.resolved,on_click=apply_remediation)
+    if st.session_state.last_remediation_failed and not st.session_state.resolved:
+        st.error("That action does not address the observed root cause. Review the evidence and try again.")
     if st.session_state.resolved:
         st.success("Incident resolved")
         st.write(case["recovery"])
