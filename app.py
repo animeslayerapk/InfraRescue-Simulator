@@ -182,11 +182,19 @@ with term:
         output=run_command(command,case); st.session_state.commands_run+=1
         st.session_state.terminal.extend([("command",command.strip()),("output",output)])
         record("Diagnostic command",command.strip(),"Evidence collected")
-    with st.container(height=250,border=True):
-        for kind,txt in st.session_state.terminal[-12:]:
-            if kind=="command": st.markdown(f"**$ {txt}**")
-            elif kind=="output": st.code(txt,language="text")
-            else: st.caption(txt)
+    # Render the transcript as one stable component instead of repeatedly
+    # mounting/unmounting mixed Markdown, code, and caption elements. This
+    # avoids a Streamlit/React DOM removeChild race during reruns.
+    transcript_lines = []
+    for kind, txt in st.session_state.terminal[-12:]:
+        if kind == "command":
+            transcript_lines.append(f"$ {txt}")
+        elif kind == "output":
+            transcript_lines.append(txt)
+        else:
+            transcript_lines.append(f"[system] {txt}")
+    with st.container(height=250, border=True):
+        st.code("\\n\\n".join(transcript_lines), language="text")
     st.caption("Try: status, logs api (also accepts common typos), check db, check dns, check disk, check cpu, topology, help.")
 with fix:
     st.markdown("### Remediation console")
