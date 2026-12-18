@@ -81,6 +81,21 @@ def reset_case(key):
 def record(event, detail, result):
     st.session_state.timeline.append({"time":datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),"event":event,"detail":detail,"result":result})
 
+def on_scenario_change():
+    """Reset scenario state before Streamlit rerenders the page."""
+    reset_case(st.session_state.scenario_picker)
+
+def submit_diagnostic_command():
+    """Apply terminal input in the form callback, before the page reruns."""
+    raw = st.session_state.get("command_input", "")
+    if not raw.strip():
+        return
+    case = SCENARIOS[st.session_state.active_case]
+    output = run_command(raw, case)
+    st.session_state.commands_run += 1
+    st.session_state.terminal.extend([("command", raw.strip()), ("output", output)])
+    record("Diagnostic command", raw.strip(), "Evidence collected")
+
 def health_map(case):
     if st.session_state.resolved:
         return {x:"Healthy" for x in ["DNS","Load Balancer","API","Database","Cache"]}
@@ -122,8 +137,7 @@ if "active_case" not in st.session_state: reset_case("01 · API outage")
 with st.sidebar:
     st.markdown("## 🛟 InfraRescue")
     st.caption("INCIDENT RESPONSE LAB")
-    picked=st.selectbox("Training incident",list(SCENARIOS),key="scenario_picker")
-    if picked != st.session_state.active_case: reset_case(picked)
+    st.selectbox("Training incident",list(SCENARIOS),key="scenario_picker",on_change=on_scenario_change)
     st.markdown("---")
     st.markdown("**Mission objectives**")
     st.markdown("1. Inspect service health\n2. Gather evidence\n3. Identify root cause\n4. Apply remediation\n5. Verify recovery")
@@ -181,12 +195,8 @@ term,fix=st.columns([1.1,1],gap="large")
 with term:
     st.markdown("### Diagnostic terminal")
     with st.form("terminal_form",clear_on_submit=True):
-        command=st.text_input("Command",placeholder="e.g. check db",label_visibility="collapsed")
-        run=st.form_submit_button("▶ Run command",use_container_width=True)
-    if run and command.strip():
-        output=run_command(command,case); st.session_state.commands_run+=1
-        st.session_state.terminal.extend([("command",command.strip()),("output",output)])
-        record("Diagnostic command",command.strip(),"Evidence collected")
+        st.text_input("Command",placeholder="e.g. check db",label_visibility="collapsed",key="command_input")
+        st.form_submit_button("▶ Run command",use_container_width=True,on_click=submit_diagnostic_command)
     # Render the transcript as one stable component instead of repeatedly
     # mounting/unmounting mixed Markdown, code, and caption elements. This
     # avoids a Streamlit/React DOM removeChild race during reruns.
