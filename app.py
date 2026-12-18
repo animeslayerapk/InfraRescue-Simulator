@@ -1,3 +1,4 @@
+import html
 import json
 from datetime import datetime, timezone
 
@@ -15,6 +16,8 @@ st.markdown("""
 .ir-title{font-size:2.5rem;line-height:1.08;font-weight:850;letter-spacing:-.04em;color:#f8fafc;margin:.25rem 0 .55rem}
 .ir-subtitle{color:#a9b8d0;font-size:1.02rem;max-width:850px}
 .ir-panel{background:linear-gradient(145deg,rgba(21,32,54,.96),rgba(14,23,41,.96));border:1px solid #263651;border-radius:16px;padding:18px 20px}
+.ir-terminal{height:250px;overflow:auto;background:#080d18;border:1px solid #263651;border-radius:10px;padding:12px 14px;color:#cde7ff;font: .88rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}
+.ir-terminal pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
 div.stButton>button{border-radius:10px;font-weight:700;min-height:2.6rem}
 [data-testid="stMetric"]{background:rgba(17,26,46,.75);border:1px solid #25324a;border-radius:12px;padding:12px 15px}
 hr{border-color:#25324a}
@@ -195,7 +198,10 @@ with term:
             transcript_lines.append(txt)
         else:
             transcript_lines.append(f"[system] {txt}")
-    st.code("\n\n".join(transcript_lines), language="text")
+    # Keep the terminal as one HTML-backed Markdown node. Streamlit's
+    # code widget has triggered a React removeChild race on reset in the live app.
+    transcript_html = html.escape("\n\n".join(transcript_lines))
+    st.markdown(f'<div class="ir-terminal"><pre>{transcript_html}</pre></div>', unsafe_allow_html=True)
     st.caption("Try: status, logs api (also accepts common typos), check db, check dns, check disk, check cpu, topology, help.")
 with fix:
     st.markdown("### Remediation console")
