@@ -87,8 +87,23 @@ def health_map(case):
         return {"DNS":"Healthy","Load Balancer":"Healthy","API":"Degraded","Database":"Critical","Cache":"Healthy"}
     return {"DNS":"Healthy","Load Balancer":"Healthy","API":"Critical" if "CPU" in case["title"] else "Degraded","Database":"Healthy","Cache":"Healthy"}
 
+def normalize_command(raw):
+    """Normalize whitespace and common terminal typos before command dispatch."""
+    cmd=" ".join(str(raw).lower().strip().split())
+    aliases={
+        "logos api":"logs api", "log api":"logs api", "api logs":"logs api",
+        "logs-api":"logs api", "logs_api":"logs api", "logsapi":"logs api",
+        "check database":"check db", "database check":"check db",
+        "check dns ":"check dns", "check disk space":"check disk",
+        "check cpu usage":"check cpu", "show status":"status",
+        "show topology":"topology", "commands":"help",
+    }
+    return aliases.get(cmd,cmd)
+
+SUPPORTED_COMMANDS={"help","?","status","topology","logs api","logs","journalctl","check db","db","check database","check dns","dns","nslookup api.internal","check disk","disk","df -h","check cpu","cpu","top"}
+
 def run_command(raw, case):
-    cmd=" ".join(raw.lower().strip().split())
+    cmd=normalize_command(raw)
     if cmd in ("help","?"): return HELP_TEXT
     if cmd=="status":
         return "ALL SYSTEMS OPERATIONAL. All simulated services are healthy." if st.session_state.resolved else f"INCIDENT ACTIVE — {case['severity']}. {case['summary']}"
@@ -172,7 +187,7 @@ with term:
             if kind=="command": st.markdown(f"**$ {txt}**")
             elif kind=="output": st.code(txt,language="text")
             else: st.caption(txt)
-    st.caption("Try: status, logs api, check db, check dns, check disk, check cpu, topology, help.")
+    st.caption("Try: status, logs api (also accepts common typos), check db, check dns, check disk, check cpu, topology, help.")
 with fix:
     st.markdown("### Remediation console")
     st.write("Choose the action that addresses the root cause.")
