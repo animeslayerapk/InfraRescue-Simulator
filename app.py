@@ -197,14 +197,12 @@ with left:
         col.markdown(f"**{icon} {name}**"); col.caption(state)
 with right:
     st.markdown("### Incident brief")
-    st.markdown('<div class="ir-panel">',unsafe_allow_html=True)
     st.markdown("**Observed symptoms**")
     for symptom in case["symptoms"]: st.markdown(f"- {symptom}")
     st.markdown("**Your task**")
     st.write("Use diagnostic evidence to identify the root cause before applying a fix.")
     if st.session_state.resolved: st.success("Recovery verified. All simulated services are healthy.")
     else: st.warning("Incident active. Gather evidence before remediation.")
-    st.markdown("</div>",unsafe_allow_html=True)
 
 st.markdown("---")
 term,fix=st.columns([1.1,1],gap="large")
