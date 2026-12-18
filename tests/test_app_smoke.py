@@ -1,0 +1,13 @@
+from streamlit.testing.v1 import AppTest
+
+
+def test_app_renders_without_exceptions():
+    app = AppTest.from_file("app.py", default_timeout=45).run()
+    assert len(app.exception) == 0
+
+
+def test_user_can_switch_incident_scenario():
+    app = AppTest.from_file("app.py", default_timeout=45).run()
+    app.selectbox[0].set_value("02 · DNS failure").run()
+    assert len(app.exception) == 0
+    assert any("stale DNS record" in item.value for item in app.markdown if hasattr(item, "value"))
