@@ -125,7 +125,9 @@ with st.sidebar:
     st.markdown("**Mission objectives**")
     st.markdown("1. Inspect service health\n2. Gather evidence\n3. Identify root cause\n4. Apply remediation\n5. Verify recovery")
     if st.button("↻ Reset incident",use_container_width=True):
-        reset_case(st.session_state.active_case); st.rerun()
+        # Streamlit already reruns after a button interaction; avoid a nested
+        # explicit rerun, which can race with the terminal's React DOM updates.
+        reset_case(st.session_state.active_case)
     st.caption("Training simulation only. No real servers are contacted.")
 
 case=SCENARIOS[st.session_state.active_case]
@@ -193,8 +195,7 @@ with term:
             transcript_lines.append(txt)
         else:
             transcript_lines.append(f"[system] {txt}")
-    with st.container(height=250, border=True):
-        st.code("\\n\\n".join(transcript_lines), language="text")
+    st.code("\n\n".join(transcript_lines), language="text")
     st.caption("Try: status, logs api (also accepts common typos), check db, check dns, check disk, check cpu, topology, help.")
 with fix:
     st.markdown("### Remediation console")
