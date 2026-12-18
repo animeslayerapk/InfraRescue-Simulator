@@ -1,13 +1,12 @@
 # InfraRescue — Infrastructure Incident Lab
 
-A scenario-driven infrastructure troubleshooting and incident-response simulator built with Streamlit. This is an original educational implementation inspired by sysadmin troubleshooting simulators; it does not copy third-party source code or access real infrastructure.
+A scenario-driven infrastructure troubleshooting and incident-response simulator built with Streamlit. It is an original educational implementation inspired by the incident workflow, interactive topology, terminal diagnostics, and remediation loop presented by [SysAdmin Simulator](https://sys-admin-simulator.com/). It does not copy third-party source code or access real infrastructure.
 
-## Features
+## Interactive mechanics
 - Four incidents: database connection-pool exhaustion, stale DNS record, full log partition, and runaway CPU worker.
 - Live topology diagram with service-health states.
 - Simulated diagnostic terminal supporting help, status, topology, logs api, check db, check dns, check disk, and check cpu.
-- Evidence-based remediation choices. Correct fixes update the state and recover the simulated services.
-- Ineffective fixes are recorded and reduce the response score.
+- Evidence-based remediation choices. Correct fixes update the simulated state; ineffective fixes are recorded and reduce the response score.
 - Incident timeline, root-cause reveal after resolution, and downloadable JSON/CSV reports.
 - Scenario switching and reset controls.
 
@@ -21,7 +20,7 @@ A scenario-driven infrastructure troubleshooting and incident-response simulator
 Create a Streamlit Community Cloud app from this public repository and set the main file path to app.py.
 
 ## Scope and safety
-This is a training simulator. Terminal commands return scenario-defined simulated output; the app does not connect to, scan, or modify real servers. Metrics are illustrative scenario states, not live telemetry.
+This is a training simulator. Terminal commands return scenario-defined simulated output; the app does not connect to, scan, or modify real servers. Metrics are illustrative scenario states, not live telemetry. The implementation reproduces selected learning mechanics; it is not a full reproduction of the reference platform's Chaos Engine, real command execution, Ansible/Terraform tools, or account/leaderboard systems.
 
 ## Demo flow
 1. Open the API outage scenario and inspect the topology.
