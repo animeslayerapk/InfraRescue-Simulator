@@ -121,7 +121,7 @@ st.markdown('<div class="ir-subtitle">Investigate service failures, gather diagn
 st.markdown(f"### {case['title']}")
 st.write(case["summary"])
 a,b,c,d=st.columns(4)
-a.metric("Service health","100%" if st.session_state.resolved else ("60%" if case["impacted"]=="DNS" else "80%"),"Recovered" if st.session_state.resolved else "Incident active",delta_color="normal" if st.session_state.resolved else "inverse")
+health_percent=round(sum(state=="Healthy" for state in health.values())/len(health)*100)\na.metric("Service health",f"{health_percent}%","Recovered" if st.session_state.resolved else "Incident active",delta_color="normal" if st.session_state.resolved else "inverse")
 b.metric("Commands run",st.session_state.commands_run)
 c.metric("Failed remediations",st.session_state.failed_fixes)
 score=max(0,100-st.session_state.failed_fixes*15)
