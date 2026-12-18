@@ -1,4 +1,3 @@
-import html
 import json
 from datetime import datetime, timezone
 
@@ -222,10 +221,9 @@ with term:
             transcript_lines.append(txt)
         else:
             transcript_lines.append(f"[system] {txt}")
-    # Keep the terminal as one HTML-backed Markdown node. Streamlit's
-    # code widget has triggered a React removeChild race on reset in the live app.
-    transcript_html = html.escape("\n\n".join(transcript_lines))
-    st.markdown(f'<div class="ir-terminal"><pre>{transcript_html}</pre></div>', unsafe_allow_html=True)
+    # Use Streamlit's native code renderer for transcript updates. Avoid custom
+    # unsafe HTML here because DOM reconciliation can fail after scenario resets.
+    st.code("\n\n".join(transcript_lines), language=None, wrap_lines=True)
     st.caption("Try: status, logs api (also accepts common typos), check db, check dns, check disk, check cpu, topology, help.")
 with fix:
     st.markdown("### Remediation console")
